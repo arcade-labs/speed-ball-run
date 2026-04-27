@@ -113,21 +113,21 @@ class _AppRouter extends StatelessWidget {
         darkTheme: AppThemes.dark(fontFamily: fontFamily),
         themeMode: themeProvider.themeMode,
         routerConfig: router,
-        // Always provide a builder. Toggling the property between null and
-        // a function rebuilds the Navigator, which dismisses any open
-        // modal sheet — applying the MediaQuery override conditionally
-        // *inside* the builder keeps modal routes alive across
-        // auto/custom flips.
+        // Builder must ALWAYS return the same widget tree shape, otherwise
+        // changing textScaleMode adds/removes a MediaQuery ancestor which
+        // restructures the element tree and dismisses any open modal
+        // route. Always wrap with MediaQuery; just toggle whether the
+        // textScaler override is applied via the data parameter.
         builder: (context, child) {
-          if (themeProvider.textScaleMode == 'custom') {
-            return MediaQuery(
-              data: MediaQuery.of(context).copyWith(
-                textScaler: TextScaler.linear(themeProvider.textScale),
-              ),
-              child: child!,
-            );
-          }
-          return child!;
+          final base = MediaQuery.of(context);
+          return MediaQuery(
+            data: themeProvider.textScaleMode == 'custom'
+                ? base.copyWith(
+                    textScaler: TextScaler.linear(themeProvider.textScale),
+                  )
+                : base,
+            child: child!,
+          );
         },
       ),
     );
