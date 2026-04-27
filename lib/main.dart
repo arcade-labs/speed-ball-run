@@ -58,15 +58,25 @@ class GoalListApp extends StatelessWidget {
   }
 }
 
-class _AppRouter extends StatelessWidget {
+class _AppRouter extends StatefulWidget {
   const _AppRouter();
 
   @override
-  Widget build(BuildContext context) {
-    final authProvider = Provider.of<AuthProvider>(context);
-    final themeProvider = context.watch<ThemeProvider>();
+  State<_AppRouter> createState() => _AppRouterState();
+}
 
-    final router = GoRouter(
+class _AppRouterState extends State<_AppRouter> {
+  late final GoRouter _router;
+
+  @override
+  void initState() {
+    super.initState();
+    // Build the router ONCE. If we recreated it on each build, every
+    // ThemeProvider change (theme/font/text-size) would replace the
+    // Navigator and dismiss any open modal sheet — that was the
+    // "sheet keeps closing" bug.
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    _router = GoRouter(
       refreshListenable: authProvider,
       redirect: (context, state) {
         final isAuthenticated = authProvider.isAuthenticated;
@@ -95,7 +105,11 @@ class _AppRouter extends StatelessWidget {
         ),
       ],
     );
+  }
 
+  @override
+  Widget build(BuildContext context) {
+    final themeProvider = context.watch<ThemeProvider>();
     final fontFamily = themeProvider.effectiveFontFamily;
     final isDark = themeProvider.themeMode == ThemeMode.dark;
 
@@ -112,7 +126,7 @@ class _AppRouter extends StatelessWidget {
         theme: AppThemes.light(fontFamily: fontFamily),
         darkTheme: AppThemes.dark(fontFamily: fontFamily),
         themeMode: themeProvider.themeMode,
-        routerConfig: router,
+        routerConfig: _router,
         // Builder must ALWAYS return the same widget tree shape, otherwise
         // changing textScaleMode adds/removes a MediaQuery ancestor which
         // restructures the element tree and dismisses any open modal
