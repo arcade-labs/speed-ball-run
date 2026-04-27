@@ -1,13 +1,15 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import './config/app_theme.dart';
 import './providers/auth_provider.dart';
 import './providers/goal_provider.dart';
+import './providers/theme_provider.dart';
 import './screens/add_goal_screen.dart';
 import './screens/home_screen.dart';
 import './screens/login_screen.dart';
+import './screens/settings_screen.dart';
 import 'firebase_options.dart';
 
 void main() async {
@@ -15,16 +17,19 @@ void main() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
-  runApp(const GoalListApp());
+  final themeProvider = await ThemeProvider.create();
+  runApp(GoalListApp(themeProvider: themeProvider));
 }
 
 class GoalListApp extends StatelessWidget {
-  const GoalListApp({super.key});
+  final ThemeProvider themeProvider;
+  const GoalListApp({super.key, required this.themeProvider});
 
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
+        ChangeNotifierProvider.value(value: themeProvider),
         ChangeNotifierProvider(create: (_) => AuthProvider()),
         ChangeNotifierProxyProvider<AuthProvider, GoalProvider>(
           create: (_) => GoalProvider(),
@@ -45,6 +50,7 @@ class _AppRouter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final authProvider = Provider.of<AuthProvider>(context);
+    final themeProvider = context.watch<ThemeProvider>();
 
     final router = GoRouter(
       refreshListenable: authProvider,
@@ -69,68 +75,40 @@ class _AppRouter extends StatelessWidget {
           path: '/login',
           builder: (context, state) => const LoginScreen(),
         ),
+        GoRoute(
+          path: '/settings',
+          builder: (context, state) => const SettingsScreen(),
+        ),
       ],
     );
 
-    const bgColor = Color(0xFF050505);
-    const surfaceColor = Color(0xFF1E1E1E);
-    const accentOrange = Color(0xFFD97736);
-    const textSecondary = Color(0xFFA0A0A0);
+    final fontFamily = themeProvider.effectiveFontFamily;
+    final isDark = themeProvider.themeMode == ThemeMode.dark;
 
-    return Container(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color(0xFF1E1E1E),
-            Color(0xFF050505),
-          ],
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 300),
+      decoration: BoxDecoration(
+        gradient: AppThemes.backgroundGradient(
+          isDark ? Brightness.dark : Brightness.light,
         ),
       ),
       child: MaterialApp.router(
-      title: 'Speed Ball Run',
-      darkTheme: ThemeData(
-        brightness: Brightness.dark,
-        scaffoldBackgroundColor: Colors.transparent,
-        colorScheme: const ColorScheme.dark(
-          surface: surfaceColor,
-          primary: accentOrange,
-          secondary: accentOrange,
-          error: Color(0xFFC93B3B),
-        ),
-        visualDensity: VisualDensity.adaptivePlatformDensity,
-        textTheme: GoogleFonts.latoTextTheme(
-          ThemeData.dark().textTheme,
-        ),
-        appBarTheme: AppBarTheme(
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          iconTheme: const IconThemeData(color: Colors.white),
-          titleTextStyle: GoogleFonts.lato(
-            color: Colors.white,
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        cardTheme: CardThemeData(
-          color: surfaceColor.withValues(alpha: 0.5),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24),
-            side: BorderSide(color: Colors.white.withValues(alpha: 0.05)),
-          ),
-          elevation: 0,
-        ),
-        floatingActionButtonTheme: const FloatingActionButtonThemeData(
-          backgroundColor: accentOrange,
-          foregroundColor: Colors.white,
-          shape: CircleBorder(),
-        ),
-        iconTheme: const IconThemeData(color: textSecondary),
-        dividerColor: Colors.white.withValues(alpha: 0.05),
-      ),
-      themeMode: ThemeMode.dark,
-      routerConfig: router,
+        title: 'Speed Ball Run',
+        debugShowCheckedModeBanner: false,
+        theme: AppThemes.light(fontFamily: fontFamily),
+        darkTheme: AppThemes.dark(fontFamily: fontFamily),
+        themeMode: themeProvider.themeMode,
+        routerConfig: router,
+        builder: themeProvider.textScaleMode == 'custom'
+            ? (context, child) {
+                return MediaQuery(
+                  data: MediaQuery.of(context).copyWith(
+                    textScaler: TextScaler.linear(themeProvider.textScale),
+                  ),
+                  child: child!,
+                );
+              }
+            : null,
       ),
     );
   }

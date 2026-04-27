@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import '../providers/goal_provider.dart';
 
@@ -25,7 +24,7 @@ class _AddGoalScreenState extends State<AddGoalScreen> {
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: AppBar(
-        title: Text('New Goal', style: GoogleFonts.lato()),
+        title: const Text('New Goal'),
       ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),

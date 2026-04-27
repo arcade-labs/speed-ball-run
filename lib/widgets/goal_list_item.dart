@@ -19,6 +19,10 @@ class GoalListItem extends StatelessWidget {
     final isCompleted = goal.isCompleted;
     final isRunning = goal.isRunning;
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final fg = isDark ? Colors.white : const Color(0xFF1C1C1E);
+    final fgOnSurface = isDark ? Colors.white : Colors.black;
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       child: ClipRRect(
@@ -32,14 +36,14 @@ class GoalListItem extends StatelessWidget {
                   ? const Color(0xFF00E676).withValues(alpha: 0.08)
                   : isRunning
                       ? const Color(0xFFD97736).withValues(alpha: 0.08)
-                      : Colors.white.withValues(alpha: 0.03),
+                      : fgOnSurface.withValues(alpha: isDark ? 0.03 : 0.04),
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
                 color: isCompleted
                     ? const Color(0xFF00E676).withValues(alpha: 0.2)
                     : isRunning
                         ? const Color(0xFFD97736).withValues(alpha: 0.2)
-                        : Colors.white.withValues(alpha: 0.05),
+                        : fgOnSurface.withValues(alpha: isDark ? 0.05 : 0.08),
               ),
             ),
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -58,9 +62,8 @@ class GoalListItem extends StatelessWidget {
                         shape: BoxShape.circle,
                         border: Border.all(
                           color: isCompleted
-                              ? const Color(0x0000E676).withValues(
-                                  red: 0, green: 0.9, blue: 0.46, alpha: 1)
-                              : Colors.white.withValues(alpha: 0.3),
+                              ? const Color(0xFF00E676)
+                              : fg.withValues(alpha: 0.3),
                           width: 1.5,
                         ),
                         color: isCompleted
@@ -87,10 +90,11 @@ class GoalListItem extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w500,
-                            color: Colors.white,
-                            decoration:
-                                isCompleted ? TextDecoration.lineThrough : null,
-                            decorationColor: Colors.grey,
+                            color: fg,
+                            decoration: isCompleted
+                                ? TextDecoration.lineThrough
+                                : null,
+                            decorationColor: fg.withValues(alpha: 0.5),
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -100,7 +104,7 @@ class GoalListItem extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 6, vertical: 2),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.06),
+                            color: fgOnSurface.withValues(alpha: 0.06),
                             borderRadius: BorderRadius.circular(4),
                           ),
                           child: Text(
@@ -108,7 +112,7 @@ class GoalListItem extends StatelessWidget {
                                 .format(goal.creationDate),
                             style: TextStyle(
                               fontSize: 10,
-                              color: Colors.white.withValues(alpha: 0.4),
+                              color: fg.withValues(alpha: 0.5),
                               letterSpacing: 0.5,
                             ),
                           ),
@@ -120,11 +124,11 @@ class GoalListItem extends StatelessWidget {
                   // Timer display
                   Text(
                     goalProvider.formattedDuration(goal.elapsed),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: 'SF Mono',
                       fontSize: 15,
                       fontWeight: FontWeight.w400,
-                      color: Colors.white,
+                      color: fg,
                       letterSpacing: 0.5,
                     ),
                   ),
@@ -142,7 +146,7 @@ class GoalListItem extends StatelessWidget {
                           shape: BoxShape.circle,
                           color: isRunning
                               ? const Color(0xFFD97736).withValues(alpha: 0.2)
-                              : Colors.white.withValues(alpha: 0.08),
+                              : fgOnSurface.withValues(alpha: 0.08),
                           border: isRunning
                               ? Border.all(
                                   color: const Color(0xFFD97736)
@@ -154,7 +158,7 @@ class GoalListItem extends StatelessWidget {
                           size: 16,
                           color: isRunning
                               ? const Color(0xFFD97736)
-                              : Colors.white.withValues(alpha: 0.6),
+                              : fg.withValues(alpha: 0.7),
                         ),
                       ),
                     ),
@@ -170,7 +174,7 @@ class GoalListItem extends StatelessWidget {
                       child: Icon(
                         Icons.delete_outline,
                         size: 16,
-                        color: Colors.white.withValues(alpha: 0.3),
+                        color: fg.withValues(alpha: 0.4),
                       ),
                     ),
                   ),
