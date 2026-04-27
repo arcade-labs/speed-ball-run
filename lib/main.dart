@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import './config/app_theme.dart';
 import './providers/auth_provider.dart';
@@ -18,6 +21,17 @@ void main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
   final themeProvider = await ThemeProvider.create();
+
+  // Pre-warm the default Google Font so the first theme/font switch doesn't
+  // hitch the main isolate fetching it. Same fix that resolved the dark-mode
+  // freeze in contactsultra. Timeout so we never block app startup on the
+  // network if the user is offline.
+  unawaited(
+    GoogleFonts.pendingFonts([
+      GoogleFonts.nunito(),
+    ]).timeout(const Duration(seconds: 4), onTimeout: () => <void>[]),
+  );
+
   runApp(GoalListApp(themeProvider: themeProvider));
 }
 
@@ -99,16 +113,22 @@ class _AppRouter extends StatelessWidget {
         darkTheme: AppThemes.dark(fontFamily: fontFamily),
         themeMode: themeProvider.themeMode,
         routerConfig: router,
-        builder: themeProvider.textScaleMode == 'custom'
-            ? (context, child) {
-                return MediaQuery(
-                  data: MediaQuery.of(context).copyWith(
-                    textScaler: TextScaler.linear(themeProvider.textScale),
-                  ),
-                  child: child!,
-                );
-              }
-            : null,
+        // Always provide a builder. Toggling the property between null and
+        // a function rebuilds the Navigator, which dismisses any open
+        // modal sheet — applying the MediaQuery override conditionally
+        // *inside* the builder keeps modal routes alive across
+        // auto/custom flips.
+        builder: (context, child) {
+          if (themeProvider.textScaleMode == 'custom') {
+            return MediaQuery(
+              data: MediaQuery.of(context).copyWith(
+                textScaler: TextScaler.linear(themeProvider.textScale),
+              ),
+              child: child!,
+            );
+          }
+          return child!;
+        },
       ),
     );
   }

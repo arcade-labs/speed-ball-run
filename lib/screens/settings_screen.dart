@@ -283,6 +283,17 @@ class _AppearanceSheet extends StatelessWidget {
 
 // ── Theme Mode Tile ─────────────────────────────────────────────────────
 
+/// Defer the theme-mode change to a microtask so the current gesture
+/// handler returns before the heavy rebuild kicks in. This avoids the
+/// "freeze on switch" caused by rebuilding BackdropFilter, gradient, and
+/// MaterialApp themes inside the tap handler. Same intent as the
+/// contactsultra fix (commit 24d688c) but uses a microtask which plays
+/// nicely with widget tests.
+void _setThemeModeDeferred(BuildContext context, ThemeMode mode) {
+  final provider = context.read<ThemeProvider>();
+  Future.microtask(() => provider.setThemeMode(mode));
+}
+
 class _ThemeModeTile extends StatelessWidget {
   const _ThemeModeTile();
 
@@ -334,12 +345,12 @@ class _ThemeModeTile extends StatelessWidget {
                 _ModeButton(
                   icon: Icons.light_mode_rounded,
                   isSelected: !isEffectivelyDark,
-                  onTap: () => context.read<ThemeProvider>().setThemeMode(ThemeMode.light),
+                  onTap: () => _setThemeModeDeferred(context, ThemeMode.light),
                 ),
                 _ModeButton(
                   icon: Icons.dark_mode_rounded,
                   isSelected: isEffectivelyDark,
-                  onTap: () => context.read<ThemeProvider>().setThemeMode(ThemeMode.dark),
+                  onTap: () => _setThemeModeDeferred(context, ThemeMode.dark),
                 ),
               ],
             ),

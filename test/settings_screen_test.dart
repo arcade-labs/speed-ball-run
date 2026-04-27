@@ -82,13 +82,18 @@ void main() {
       await tester.pumpAndSettle();
 
       // Two mode buttons: light (sun) and dark (moon).
+      // setThemeMode is deferred via addPostFrameCallback (the freeze
+      // fix) — pump twice so the post-frame callback fires and the
+      // resulting rebuild settles.
       final lightBtn = find.byIcon(Icons.light_mode_rounded).last;
       await tester.tap(lightBtn);
+      await tester.pump();
       await tester.pumpAndSettle();
       expect(tp.themeMode, ThemeMode.light);
 
       final darkBtn = find.byIcon(Icons.dark_mode_rounded).last;
       await tester.tap(darkBtn);
+      await tester.pump();
       await tester.pumpAndSettle();
       expect(tp.themeMode, ThemeMode.dark);
     });
