@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
 
@@ -79,13 +80,10 @@ class LoginScreen extends StatelessWidget {
                     height: 52,
                     child: OutlinedButton.icon(
                       onPressed: () => authProvider.signInWithGoogle(),
-                      icon: const Text(
-                        'G',
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFFD97736),
-                        ),
+                      icon: SvgPicture.asset(
+                        'assets/icons/google_g.svg',
+                        width: 20,
+                        height: 20,
                       ),
                       label: const Text(
                         'Sign in with Google',
