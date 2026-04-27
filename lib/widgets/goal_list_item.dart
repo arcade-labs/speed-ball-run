@@ -121,19 +121,18 @@ class GoalListItem extends StatelessWidget {
                     ),
                   ),
 
-                  // Timer display — prominent so it's readable at a glance
+                  // Timer display
                   Text(
                     goalProvider.formattedDuration(goal.elapsed),
                     style: TextStyle(
                       fontFamily: 'SF Mono',
-                      fontSize: 22,
-                      fontWeight: FontWeight.w600,
-                      color: isRunning ? const Color(0xFFD97736) : fg,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w400,
+                      color: fg,
                       letterSpacing: 0.5,
-                      fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: 8),
 
                   // Play/Pause button (hidden when completed)
                   if (!isCompleted) ...[
