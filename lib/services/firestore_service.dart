@@ -54,4 +54,11 @@ class FirestoreService {
   Future<void> deleteGoal(String userId, String goalId) async {
     await _goalsCollection(userId).doc(goalId).delete();
   }
+
+  Future<void> updateGoalTitle(
+      String userId, String goalId, String newTitle) async {
+    await _goalsCollection(userId).doc(goalId).update({
+      'title': newTitle,
+    });
+  }
 }

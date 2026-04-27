@@ -10,6 +10,41 @@ class GoalListItem extends StatelessWidget {
 
   const GoalListItem({super.key, required this.goal});
 
+  void _showEditDialog(BuildContext context, GoalProvider goalProvider, String goalId) {
+    final controller = TextEditingController(text: goal.title);
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: const Color(0xFF1E1E1E),
+        title: const Text('Edit Goal', style: TextStyle(color: Colors.white)),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          style: const TextStyle(color: Colors.white),
+          decoration: const InputDecoration(
+            hintText: 'Goal title',
+            hintStyle: TextStyle(color: Colors.grey),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () {
+              if (controller.text.isNotEmpty) {
+                goalProvider.editGoalTitle(goalId, controller.text);
+                Navigator.pop(context);
+              }
+            },
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final goalProvider = Provider.of<GoalProvider>(context);
@@ -18,6 +53,7 @@ class GoalListItem extends StatelessWidget {
 
     final isCompleted = goal.isCompleted;
     final isRunning = goal.isRunning;
+    final isDeletable = goalProvider.canDelete(goal);
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
@@ -47,9 +83,9 @@ class GoalListItem extends StatelessWidget {
               opacity: isCompleted ? 0.75 : 1.0,
               child: Row(
                 children: [
-                  // Completion toggle
+                  // Completion toggle (only if not already completed)
                   GestureDetector(
-                    onTap: () => goalProvider.toggleGoal(goalId),
+                    onTap: isCompleted ? null : () => goalProvider.completeGoal(goalId),
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 200),
                       width: 22,
@@ -77,43 +113,46 @@ class GoalListItem extends StatelessWidget {
                   ),
                   const SizedBox(width: 12),
 
-                  // Title + date tag
+                  // Title + date tag (tap title to edit)
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          goal.title,
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w500,
-                            color: Colors.white,
-                            decoration:
-                                isCompleted ? TextDecoration.lineThrough : null,
-                            decorationColor: Colors.grey,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        const SizedBox(height: 4),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 6, vertical: 2),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.06),
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                          child: Text(
-                            DateFormat('MMM d, h:mm a')
-                                .format(goal.creationDate),
+                    child: GestureDetector(
+                      onTap: isCompleted ? null : () => _showEditDialog(context, goalProvider, goalId),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            goal.title,
                             style: TextStyle(
-                              fontSize: 10,
-                              color: Colors.white.withValues(alpha: 0.4),
-                              letterSpacing: 0.5,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.white,
+                              decoration:
+                                  isCompleted ? TextDecoration.lineThrough : null,
+                              decorationColor: Colors.grey,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 4),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 6, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.06),
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                            child: Text(
+                              DateFormat('MMM d, h:mm a')
+                                  .format(goal.creationDate),
+                              style: TextStyle(
+                                fontSize: 10,
+                                color: Colors.white.withValues(alpha: 0.4),
+                                letterSpacing: 0.5,
+                              ),
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
 
@@ -130,50 +169,65 @@ class GoalListItem extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
 
-                  // Play/Pause button (hidden when completed)
-                  if (!isCompleted) ...[
+                  // Play button (only shown if not running and not completed)
+                  if (!isCompleted && !isRunning) ...[
                     GestureDetector(
-                      onTap: () => goalProvider.toggleTimer(goalId),
+                      onTap: () => goalProvider.startTimer(goalId),
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 200),
                         width: 32,
                         height: 32,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: isRunning
-                              ? const Color(0xFFD97736).withValues(alpha: 0.2)
-                              : Colors.white.withValues(alpha: 0.08),
-                          border: isRunning
-                              ? Border.all(
-                                  color: const Color(0xFFD97736)
-                                      .withValues(alpha: 0.3))
-                              : null,
+                          color: Colors.white.withValues(alpha: 0.08),
                         ),
                         child: Icon(
-                          isRunning ? Icons.pause : Icons.play_arrow,
+                          Icons.play_arrow,
                           size: 16,
-                          color: isRunning
-                              ? const Color(0xFFD97736)
-                              : Colors.white.withValues(alpha: 0.6),
+                          color: Colors.white.withValues(alpha: 0.6),
                         ),
                       ),
                     ),
                     const SizedBox(width: 4),
                   ],
 
-                  // Delete button
-                  GestureDetector(
-                    onTap: () => goalProvider.removeGoal(goalId),
-                    child: SizedBox(
-                      width: 28,
-                      height: 28,
-                      child: Icon(
-                        Icons.delete_outline,
-                        size: 16,
-                        color: Colors.white.withValues(alpha: 0.3),
+                  // Running indicator (pulsing dot when timer is running)
+                  if (isRunning) ...[
+                    Container(
+                      width: 32,
+                      height: 32,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: const Color(0xFFD97736).withValues(alpha: 0.2),
+                        border: Border.all(
+                          color: const Color(0xFFD97736).withValues(alpha: 0.3),
+                        ),
+                      ),
+                      child: const Center(
+                        child: Icon(
+                          Icons.timer,
+                          size: 16,
+                          color: Color(0xFFD97736),
+                        ),
                       ),
                     ),
-                  ),
+                    const SizedBox(width: 4),
+                  ],
+
+                  // Delete button (only if never started)
+                  if (isDeletable)
+                    GestureDetector(
+                      onTap: () => goalProvider.removeGoal(goalId),
+                      child: SizedBox(
+                        width: 28,
+                        height: 28,
+                        child: Icon(
+                          Icons.delete_outline,
+                          size: 16,
+                          color: Colors.white.withValues(alpha: 0.3),
+                        ),
+                      ),
+                    ),
                 ],
               ),
             ),

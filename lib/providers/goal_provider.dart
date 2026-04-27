@@ -75,13 +75,14 @@ class GoalProvider with ChangeNotifier {
     await _firestoreService.deleteGoal(_userId!, goalId);
   }
 
-  Future<void> toggleGoal(String goalId) async {
+  /// Complete a goal. Once completed, it's permanent — no uncompleting.
+  Future<void> completeGoal(String goalId) async {
     if (_userId == null) return;
     final goal = _goals.firstWhere((g) => g.id == goalId);
-    final newState = !goal.isCompleted;
+    if (goal.isCompleted) return; // Already done, no going back
 
-    // Stop the timer if completing a running goal
-    if (newState && goal.isRunning) {
+    // Stop the timer if it's running
+    if (goal.isRunning) {
       final totalMs = goal.elapsed.inMilliseconds;
       goal.isRunning = false;
       goal.accumulatedMs = totalMs;
@@ -90,33 +91,38 @@ class GoalProvider with ChangeNotifier {
       _updateDisplayTimer();
     }
 
-    goal.isCompleted = newState;
+    goal.isCompleted = true;
     notifyListeners();
-    await _firestoreService.toggleCompleted(_userId!, goalId, newState);
+    await _firestoreService.toggleCompleted(_userId!, goalId, true);
   }
 
-  /// Start or stop the timer. Only 2 Firestore writes: one on start, one on stop.
-  Future<void> toggleTimer(String goalId) async {
+  /// Start the timer. Once started, it runs until the goal is completed — no pausing.
+  Future<void> startTimer(String goalId) async {
     if (_userId == null) return;
     final goal = _goals.firstWhere((g) => g.id == goalId);
+    if (goal.isRunning || goal.isCompleted) return;
 
-    if (goal.isRunning) {
-      // Stop: compute accumulated time, write once
-      final totalMs = goal.elapsed.inMilliseconds;
-      goal.isRunning = false;
-      goal.accumulatedMs = totalMs;
-      goal.lastStartedAt = null;
-      _updateDisplayTimer();
-      notifyListeners();
-      await _firestoreService.stopTimer(_userId!, goalId, totalMs);
-    } else {
-      // Start: record timestamp, write once
-      goal.isRunning = true;
-      goal.lastStartedAt = DateTime.now();
-      _updateDisplayTimer();
-      notifyListeners();
-      await _firestoreService.startTimer(_userId!, goalId);
-    }
+    goal.isRunning = true;
+    goal.lastStartedAt = DateTime.now();
+    _updateDisplayTimer();
+    notifyListeners();
+    await _firestoreService.startTimer(_userId!, goalId);
+  }
+
+  /// Check if a goal can be deleted (never started).
+  bool canDelete(Goal goal) {
+    return !goal.isRunning &&
+        !goal.isCompleted &&
+        goal.accumulatedMs == 0 &&
+        goal.lastStartedAt == null;
+  }
+
+  Future<void> editGoalTitle(String goalId, String newTitle) async {
+    if (_userId == null) return;
+    final goal = _goals.firstWhere((g) => g.id == goalId);
+    goal.title = newTitle;
+    notifyListeners();
+    await _firestoreService.updateGoalTitle(_userId!, goalId, newTitle);
   }
 
   String formattedDuration(Duration duration) {
