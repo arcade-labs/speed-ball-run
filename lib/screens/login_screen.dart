@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
 
@@ -9,6 +9,14 @@ class LoginScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final authProvider = Provider.of<AuthProvider>(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final fg = isDark ? Colors.white : const Color(0xFF1C1C1E);
+    final fgMuted = isDark
+        ? Colors.white.withValues(alpha: 0.6)
+        : const Color(0xFF7C7F87);
+    final outlineColor = isDark
+        ? Colors.white.withValues(alpha: 0.2)
+        : Colors.black.withValues(alpha: 0.15);
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -19,7 +27,6 @@ class LoginScreen extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                // App icon
                 ClipOval(
                   child: Image.asset(
                     'assets/icon/app_icon.png',
@@ -30,18 +37,16 @@ class LoginScreen extends StatelessWidget {
                 const SizedBox(height: 24),
                 Text(
                   'Speed Ball Run',
-                  style: GoogleFonts.lato(
+                  style: TextStyle(
                     fontSize: 32,
                     fontWeight: FontWeight.bold,
+                    color: fg,
                   ),
                 ),
                 const SizedBox(height: 8),
                 Text(
                   'Track your goals, one timer at a time.',
-                  style: GoogleFonts.lato(
-                    fontSize: 16,
-                    color: Colors.grey,
-                  ),
+                  style: TextStyle(fontSize: 16, color: fgMuted),
                 ),
                 const SizedBox(height: 48),
                 if (authProvider.error != null) ...[
@@ -75,23 +80,18 @@ class LoginScreen extends StatelessWidget {
                     height: 52,
                     child: OutlinedButton.icon(
                       onPressed: () => authProvider.signInWithGoogle(),
-                      icon: const Text(
-                        'G',
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFFD97736),
-                        ),
+                      icon: SvgPicture.asset(
+                        'assets/icons/google_g.svg',
+                        width: 20,
+                        height: 20,
                       ),
-                      label: Text(
+                      label: const Text(
                         'Sign in with Google',
-                        style: GoogleFonts.lato(fontSize: 16),
+                        style: TextStyle(fontSize: 16),
                       ),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: Colors.white,
-                        side: BorderSide(
-                          color: Colors.white.withValues(alpha: 0.2),
-                        ),
+                        foregroundColor: fg,
+                        side: BorderSide(color: outlineColor),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16),
                         ),
@@ -106,13 +106,13 @@ class LoginScreen extends StatelessWidget {
                       child: ElevatedButton.icon(
                         onPressed: () => authProvider.signInWithApple(),
                         icon: const Icon(Icons.apple, size: 24),
-                        label: Text(
+                        label: const Text(
                           'Sign in with Apple',
-                          style: GoogleFonts.lato(fontSize: 16),
+                          style: TextStyle(fontSize: 16),
                         ),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.white,
-                          foregroundColor: Colors.black,
+                          backgroundColor: isDark ? Colors.white : Colors.black,
+                          foregroundColor: isDark ? Colors.black : Colors.white,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(16),
                           ),
