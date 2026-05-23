@@ -46,5 +46,5 @@ lib/firebase_options.dart
 .claude/
 
 # Plan & progress files
-**/PLAN*.md
-**/PROGRESS*.md
+# PLAN.md and PROGRESS.md committed so our Managed Agents fleet (Cloud Run)
+# can read them. Per the per-project context sweep, 2026-05-22.
