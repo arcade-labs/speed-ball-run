@@ -48,3 +48,15 @@ lib/firebase_options.dart
 # Plan & progress files
 # PLAN.md and PROGRESS.md committed so our Managed Agents fleet (Cloud Run)
 # can read them. Per the per-project context sweep, 2026-05-22.
+
+# Firebase CLI debug logs. These capture raw HTTP responses, including OAuth
+# access tokens. A committed firebase-debug.log is how a live GitHub token with
+# full repo scope reached a repository in March 2026. Never commit them.
+firebase-debug.log
+firebase-debug.*.log
+firestore-debug.log
+database-debug.log
+pubsub-debug.log
+dataconnect-debug.log
+ui-debug.log
+*-debug.log
